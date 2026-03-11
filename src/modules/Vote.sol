@@ -13,15 +13,16 @@ contract Vote is Transaction{
     mapping(bytes32 => mapping(address => bool)) public hasVoted;
     
     
-    function castVote(bytes32 _hash) external {
+    function castVote(bytes32 _hash, bytes memory signature) external {
         P_Lib.T_Proposal storage proposal = Proposals[_hash];
         require(proposal.id != 0, "Proposal does not exist");
         require(proposal.status == P_Lib.Status.Pending, "Proposal not pending");
-        if(hasVoted(proposal.proposer)) revert("You already voted");
+        if (hasVoted[_hash][msg.sender]) revert("You already voted");
+        hasVoted[_hash][msg.sender] = true;
         bytes32 messageHash = keccak256(
             abi.encodePacked(proposal.proposer, proposal.descriptionHash, address(this), nonces[proposal.proposer])
         );
-        if(!this.verifySignature(msg.sender, messageHash, "signature")) revert("Invalid signature");
+        if(!this.verifySignature(msg.sender, messageHash, signature)) revert("Invalid signature");
         proposal.approvalCount++;
 
         if(proposal.approvalCount >= threshold) { 
@@ -39,4 +40,3 @@ contract Vote is Transaction{
 
     
 }
-

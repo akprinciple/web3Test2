@@ -73,6 +73,9 @@ contract Transaction is IProposals, ReentrancyGuard {
      function countAllProposals() external view returns (uint256){
         return proposalCount;
      }
+     function getAdmins() external view returns (address[] memory) {
+        return Admins;
+     }
 
     
 }
