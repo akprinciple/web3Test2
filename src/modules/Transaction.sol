@@ -11,11 +11,13 @@ contract Transaction is IProposals, ReentrancyGuard {
     address public owner;
     uint256 private proposalCount;
     mapping(bytes32 => P_Lib.T_Proposal) public Proposals;
+    uint256 public threshold;
     uint256 public constant EXPIRY_TIME = 7 days;
-    constructor() {
+    constructor(uint256 _threshold) {
         owner = msg.sender;
         Admin[msg.sender] = true;
         Admins.push(msg.sender);
+        threshold = _threshold;
     }
 
     modifier onlyAdmin() {
@@ -71,4 +73,6 @@ contract Transaction is IProposals, ReentrancyGuard {
      function countAllProposals() external view returns (uint256){
         return proposalCount;
      }
+
+    
 }
