@@ -8,6 +8,7 @@ import "../Libraries/Library.sol";
 contract Claim is Timelock{
         mapping(bytes32 => mapping(address => bool)) public hasClaimed;
         Timelock public timelock;
+        uint256 public constant AMOUNT_LIMIT = 100_000;
 
        constructor(address _vote, uint256 _threshold) Timelock(_vote, _threshold) {
            timelock = Timelock(address(this));
@@ -20,6 +21,7 @@ contract Claim is Timelock{
         if(hasClaimed[_hash][msg.sender]) revert("You already claimed");
         hasClaimed[_hash][msg.sender] = true;
          P_Lib.Action memory action = Proposals[_hash].action;
+         if(action.amount > AMOUNT_LIMIT) revert("Amount exceeds limit");
          if(action.actionType == P_Lib.ActionType.Transfer) {
              IERC20(action.token).transferFrom(msg.sender, owner, action.amount);
          }
