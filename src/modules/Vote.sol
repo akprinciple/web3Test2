@@ -8,13 +8,16 @@ contract Vote is Transaction{
     Transaction public transaction;
     mapping(address => uint256) public nonces;
     constructor(address _transaction, uint256 _threshold) Transaction(_threshold) {
-        transaction = Transaction(_transaction);
+        transaction = Transaction(address(this));
     }
+    mapping(bytes32 => mapping(address => bool)) public hasVoted;
+    
     
     function castVote(bytes32 _hash) external {
         P_Lib.T_Proposal storage proposal = Proposals[_hash];
         require(proposal.id != 0, "Proposal does not exist");
         require(proposal.status == P_Lib.Status.Pending, "Proposal not pending");
+        if(hasVoted(proposal.proposer)) revert("You already voted");
         bytes32 messageHash = keccak256(
             abi.encodePacked(proposal.proposer, proposal.descriptionHash, address(this), nonces[proposal.proposer])
         );
